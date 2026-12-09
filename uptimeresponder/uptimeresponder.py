@@ -73,8 +73,6 @@ class UptimeResponder(commands.Cog):
 
         app = web.Application()
         app.add_routes([web.get("/", self.main_page)])
-        # access_log=None stops aiohttp.access logging every request at INFO level.
-        # Requests are still logged by main_page at VERBOSE level.
         runner = web.AppRunner(app, access_log=None)
         await runner.setup()
         site = web.TCPSite(runner, port=port)
