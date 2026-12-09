@@ -1901,6 +1901,14 @@ UptimeResponder
 ===============
 
 *********
+``1.0.1``
+*********
+
+2026-12-09
+
+- Stop ``aiohttp.access`` from logging every request, reducing log spam (requests are still logged at VERBOSE level)
+
+*********
 ``1.0.0``
 *********
 
