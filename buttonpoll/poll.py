@@ -6,20 +6,16 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Dict, List, Optional
 
 import discord
-import pandas as pd
-import plotly.express as px
 from discord.channel import TextChannel
 from discord.enums import ButtonStyle
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 
 from .components.poll import PollView
 from .vexutils import get_vex_logger
 
 if TYPE_CHECKING:
-    from plotly.graph_objs._figure import Figure
-
     from .buttonpoll import ButtonPoll
-else:
-    from plotly.graph_objs import Figure
 
 
 log = get_vex_logger(__name__)
@@ -235,8 +231,11 @@ class Poll:
 
             if channel.permissions_for(guild.me).attach_files:
                 plot = await self.plot()
-                embed.set_image(url="attachment://plot.png")
-                message = await channel.send(embed=embed, file=plot, view=view)
+                if plot is not None:
+                    embed.set_image(url="attachment://plot.png")
+                    message = await channel.send(embed=embed, file=plot, view=view)
+                else:  # no votes, so there's nothing to chart
+                    message = await channel.send(embed=embed, view=view)
             else:
                 message = await channel.send(embed=embed, view=view)
                 log.warning(
@@ -334,35 +333,36 @@ class Poll:
 
         log.trace("Finished poll %s", self.unique_poll_id)
 
-    async def plot(self) -> discord.File:
+    async def plot(self) -> Optional[discord.File]:
+        """Render a pie chart of the results, or return None if there were no votes."""
         results = await self.get_results()
-        df = pd.DataFrame.from_dict(results, orient="index", columns=["count"])  # type:ignore
-
-        df = df.loc[df["count"] != 0]
+        results = {name: count for name, count in results.items() if count != 0}
+        if not results:
+            # Matplotlib raises ValueError for a pie where every wedge is zero
+            return None
 
         def _plot() -> discord.File:
-            """blocking"""
-            fig: Figure = px.pie(
-                df, template="plotly_dark", values="count", names=df.index, title=self.question
+            """Render the chart without a browser runtime."""
+            fig = Figure(figsize=(8, 5), dpi=100)
+            FigureCanvasAgg(fig)
+            fig.patch.set_facecolor("#2f3136")
+            axis = fig.add_subplot(111)
+            axis.set_facecolor("#2f3136")
+            axis.pie(
+                list(results.values()),
+                labels=list(results),
+                autopct="%1.1f%%",
+                startangle=90,
+                # question and option names are user input, so a "$" must not trigger mathtext
+                textprops={"color": "white", "fontsize": 12, "parse_math": False},
             )
-            fig.update_traces(textfont_size=18)
+            axis.set_title(self.question, color="white", fontsize=20, parse_math=False)
+            axis.axis("equal")
 
-            # set legend font size to 18
-            fig.update_layout(
-                legend=dict(
-                    font=dict(size=18),
-                ),
-                title=dict(
-                    font=dict(size=20),
-                ),
-            )
-
-            bytes = fig.to_image(format="png", width=800, height=500, scale=1)
-            buffer = io.BytesIO(bytes)
+            buffer = io.BytesIO()
+            fig.savefig(buffer, format="png", dpi=100, bbox_inches="tight", facecolor=fig.get_facecolor())
             buffer.seek(0)
-            file = discord.File(buffer, filename="plot.png")
-            buffer.close()
-            return file
+            return discord.File(buffer, filename="plot.png")
 
         return await self.cog.bot.loop.run_in_executor(self.cog.plot_executor, _plot)
 
