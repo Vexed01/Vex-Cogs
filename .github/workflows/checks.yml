@@ -9,7 +9,8 @@ on:
 # thanks red or wherever you got it from
 jobs:
   tox:
-    runs-on: ubuntu-latest
+    # Python 3.8 is EOL and has no builds for newer Ubuntu images, so pin it to 22.04
+    runs-on: ${{ matrix.python_version == '3.8' && 'ubuntu-22.04' || 'ubuntu-latest' }}
     strategy:
       matrix:
         python_version:
