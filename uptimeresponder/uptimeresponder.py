@@ -26,7 +26,7 @@ class UptimeResponder(commands.Cog):
     Make sure you are aware of the security risk of exposing your machine to the internet.
     """
 
-    __version__ = "1.0.0"
+    __version__ = "1.0.1"
     __author__ = "@vexingvexed"
 
     def __init__(self, bot: Red) -> None:
@@ -73,7 +73,7 @@ class UptimeResponder(commands.Cog):
 
         app = web.Application()
         app.add_routes([web.get("/", self.main_page)])
-        runner = web.AppRunner(app)
+        runner = web.AppRunner(app, access_log=None)
         await runner.setup()
         site = web.TCPSite(runner, port=port)
         await site.start()
