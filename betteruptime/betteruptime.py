@@ -22,17 +22,15 @@ log = get_vex_logger(__name__)
 
 
 try:
-    import matplotlib
-
-    matplotlib.use("Agg")
+    import matplotlib  # noqa: F401
 
     # Ensure Pillow is available for any image handling
     try:
-        from PIL import Image  # type: ignore
+        import PIL  # noqa: F401
 
         def matplotlib_setup() -> bool:
-            """Check that Matplotlib (Agg) backend and Pillow are available."""
-            log.info("Matplotlib (Agg) and Pillow available for plotting")
+            """Check that Matplotlib and Pillow are available."""
+            log.info("Matplotlib and Pillow available for plotting")
             return True
 
     except ImportError:

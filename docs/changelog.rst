@@ -243,6 +243,15 @@ BetterUptime
 ============
 
 *********
+``2.1.6``
+*********
+
+2026-12-09
+
+- Fix some possible matplotlib conflicts
+- Minor fixes to graph generation code and errors
+
+*********
 ``2.1.5``
 *********
 

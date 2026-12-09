@@ -161,6 +161,12 @@ class BUCommands(MixinMeta):
         elif num_days < 5:
             return await ctx.send("The minimum number of days is `5`.")
 
+        if not self.plot_backend_ready:
+            return await ctx.send(
+                "Graphs are unavailable because Matplotlib or Pillow isn't installed. "
+                "The bot owner can check the logs for details."
+            )
+
         if self.ready.is_set() is False:
             async with ctx.typing():
                 data = await self.get_data(num_days)

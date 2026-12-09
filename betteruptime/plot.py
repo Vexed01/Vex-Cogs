@@ -16,15 +16,19 @@ async def plot(sr: pd.Series) -> Tuple[discord.File, Optional[float]]:
     return await asyncio.wait_for(loop.run_in_executor(None, _plot, sr), timeout=60.0)
 
 
+BACKGROUND = "black"
+FOREGROUND = "white"
+
+
 def _plot(sr: pd.Series) -> Tuple[discord.File, Optional[float]]:
-    import matplotlib
+    from matplotlib.figure import Figure
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    # Prepare figure
-    plt.style.use("dark_background")
-    fig, ax = plt.subplots(figsize=(8, 5), dpi=100)
+    fig = Figure(figsize=(8, 5), dpi=100, facecolor=BACKGROUND)
+    ax = fig.subplots()
+    ax.set_facecolor(BACKGROUND)
+    for spine in ax.spines.values():
+        spine.set_color(FOREGROUND)
+    ax.tick_params(colors=FOREGROUND, labelsize=10)
 
     x = sr.index
     y = sr.values.astype(float)
@@ -32,12 +36,11 @@ def _plot(sr: pd.Series) -> Tuple[discord.File, Optional[float]]:
     ax.plot(x, y, color="#1f77b4", linewidth=2)
     ax.fill_between(x, y, 0, color="#1f77b4", alpha=0.08)
 
-    ax.set_ylabel("Percentage uptime")
-    ax.set_xlabel("Date")
+    ax.set_ylabel("Percentage uptime", color=FOREGROUND)
+    ax.set_xlabel("Date", color=FOREGROUND)
     fig.autofmt_xdate()
     ax.set_ylim(bottom=0)
-    ax.set_title("Daily uptime")
-    ax.tick_params(labelsize=10)
+    ax.set_title("Daily uptime", color=FOREGROUND)
 
     # annotate low values (<99.7)
     low_values: Dict[pd.Timestamp, float] = {}
@@ -46,10 +49,8 @@ def _plot(sr: pd.Series) -> Tuple[discord.File, Optional[float]]:
             date = x[i]
             low_values[date] = float(value)
 
-    values_to_annotate = nsmallest(5, low_values.values())
-    for val in values_to_annotate:
-        # find the corresponding date for this value (first match)
-        date = next(k for k, v in low_values.items() if v == val)
+    # pick (date, value) pairs so days with identical values each get their own label
+    for date, val in nsmallest(5, low_values.items(), key=lambda kv: kv[1]):
         ax.annotate(
             f"{val}%\n{date.strftime('%d %b')}",
             xy=(date, val),
@@ -57,6 +58,7 @@ def _plot(sr: pd.Series) -> Tuple[discord.File, Optional[float]]:
             textcoords="offset points",
             ha="center",
             fontsize=9,
+            color=FOREGROUND,
         )
 
     labelled_pc = max(low_values.values()) if low_values else None
@@ -64,8 +66,7 @@ def _plot(sr: pd.Series) -> Tuple[discord.File, Optional[float]]:
     # Render to PNG in memory
     buf = io.BytesIO()
     fig.tight_layout()
-    fig.savefig(buf, format="png")
-    plt.close(fig)
+    fig.savefig(buf, format="png", facecolor=BACKGROUND)
     buf.seek(0)
     file = discord.File(buf, filename="plot.png")
     return file, labelled_pc
