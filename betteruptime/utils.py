@@ -102,14 +102,16 @@ class UptimeData:
 
     def daily_cog_loaded_percentages(self) -> pd.Series:
         midnight = datetime.datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
-        new = self.daily_cog_loaded_data.copy()
+        new = self.daily_cog_loaded_data.astype(float)
         for date in self.expected_index:
             if date == midnight:
                 continue
             new[date] = round((self.daily_cog_loaded_data[date] / SECONDS_IN_DAY) * 100, 2)
-
-        del new[midnight]
-        return new.astype(float)
+        try:
+            del new[midnight]
+        except KeyError:
+            pass
+        return new
 
 
 class Utils(MixinMeta):
