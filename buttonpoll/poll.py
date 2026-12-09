@@ -231,8 +231,11 @@ class Poll:
 
             if channel.permissions_for(guild.me).attach_files:
                 plot = await self.plot()
-                embed.set_image(url="attachment://plot.png")
-                message = await channel.send(embed=embed, file=plot, view=view)
+                if plot is not None:
+                    embed.set_image(url="attachment://plot.png")
+                    message = await channel.send(embed=embed, file=plot, view=view)
+                else:  # no votes, so there's nothing to chart
+                    message = await channel.send(embed=embed, view=view)
             else:
                 message = await channel.send(embed=embed, view=view)
                 log.warning(
@@ -330,9 +333,13 @@ class Poll:
 
         log.trace("Finished poll %s", self.unique_poll_id)
 
-    async def plot(self) -> discord.File:
+    async def plot(self) -> Optional[discord.File]:
+        """Render a pie chart of the results, or return None if there were no votes."""
         results = await self.get_results()
         results = {name: count for name, count in results.items() if count != 0}
+        if not results:
+            # Matplotlib raises ValueError for a pie where every wedge is zero
+            return None
 
         def _plot() -> discord.File:
             """Render the chart without a browser runtime."""
@@ -346,9 +353,10 @@ class Poll:
                 labels=list(results),
                 autopct="%1.1f%%",
                 startangle=90,
-                textprops={"color": "white", "fontsize": 12},
+                # question and option names are user input, so a "$" must not trigger mathtext
+                textprops={"color": "white", "fontsize": 12, "parse_math": False},
             )
-            axis.set_title(self.question, color="white", fontsize=20)
+            axis.set_title(self.question, color="white", fontsize=20, parse_math=False)
             axis.axis("equal")
 
             buffer = io.BytesIO()

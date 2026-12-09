@@ -639,6 +639,14 @@ ButtonPoll
 ==========
 
 *********
+``1.3.0``
+*********
+
+2026-12-09
+
+- Switch plotting from Kaleido to matplotlib
+
+*********
 ``1.2.2``
 *********
 
