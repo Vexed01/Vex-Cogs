@@ -89,7 +89,7 @@ class UptimeData:
     # for these two below no need to copy because object is single use
     def daily_connected_percentages(self) -> pd.Series:
         midnight = datetime.datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
-        new = self.daily_connected_data
+        new = self.daily_connected_data.astype(float)
         for date in self.expected_index:
             if date == midnight:
                 continue
@@ -98,18 +98,20 @@ class UptimeData:
             del new[midnight]
         except KeyError:  # dunno how this could happen but it did once
             pass
-        return new.astype(float)
+        return new
 
     def daily_cog_loaded_percentages(self) -> pd.Series:
         midnight = datetime.datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
-        new = self.daily_cog_loaded_data.copy()
+        new = self.daily_cog_loaded_data.astype(float)
         for date in self.expected_index:
             if date == midnight:
                 continue
             new[date] = round((self.daily_cog_loaded_data[date] / SECONDS_IN_DAY) * 100, 2)
-
-        del new[midnight]
-        return new.astype(float)
+        try:
+            del new[midnight]
+        except KeyError:
+            pass
+        return new
 
 
 class Utils(MixinMeta):
