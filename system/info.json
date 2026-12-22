@@ -13,6 +13,8 @@
         1
     ],
     "name": "System",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [
         "psutil>=5.8.0",
         "tabulate"

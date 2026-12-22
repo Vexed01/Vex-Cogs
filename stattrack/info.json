@@ -13,6 +13,11 @@
         1
     ],
     "name": "StatTrack",
+    "optional_privileged_intents": {
+        "members": "Used to count total, unique, human and bot users across all servers. Without it, member counts are incomplete or wrong.",
+        "presences": "Used to count how many users are online, idle, do not disturb or offline. Without it, all status metrics will show users as offline."
+    },
+    "required_privileged_intents": {},
     "requirements": [
         "pandas>=1.1.0",
         "psutil",

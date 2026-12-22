@@ -12,6 +12,8 @@
         1
     ],
     "name": "ButtonPoll",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [
         "matplotlib"
     ],

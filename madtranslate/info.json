@@ -13,6 +13,8 @@
         1
     ],
     "name": "MadTranslate",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Translate something from English into a gazillion different languages then back to English. You'll get some funny responses! Uses an undocumented Google Translate API.",
     "tags": [

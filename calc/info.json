@@ -13,6 +13,10 @@
         1
     ],
     "name": "Calc",
+    "optional_privileged_intents": {
+        "message_content": "Used by the optional automatic calculation feature (`calcset autocal`), which reads messages to detect maths expressions and react to them. The `calculator` command works without it."
+    },
+    "required_privileged_intents": {},
     "requirements": [
         "expr.py",
         "asyncache"

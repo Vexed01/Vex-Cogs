@@ -13,6 +13,8 @@
         1
     ],
     "name": "CaseInsensitive",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Make all commands case insensitive.",
     "tags": [

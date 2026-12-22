@@ -13,6 +13,10 @@
         1
     ],
     "name": "System",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {
+        "message_content": "Used to read messages sent in the role play channel so they can be deleted and re-sent anonymously by the bot."
+    },
     "requirements": [],
     "short": "Create an anonymous role play in your sever.",
     "tags": [

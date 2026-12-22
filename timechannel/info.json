@@ -13,6 +13,8 @@
         1
     ],
     "name": "TimeChannel",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [
         "rapidfuzz"
     ],

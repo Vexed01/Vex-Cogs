@@ -12,6 +12,8 @@
         1
     ],
     "name": "UptimeResponder",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [
         "asyncache"
     ],

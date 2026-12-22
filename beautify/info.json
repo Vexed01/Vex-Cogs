@@ -13,6 +13,8 @@
         1
     ],
     "name": "Beautify",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Beautify and minify JSON. Supports attachments, codeblocks and replies.",
     "tags": [

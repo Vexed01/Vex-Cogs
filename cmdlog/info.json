@@ -13,6 +13,8 @@
         1
     ],
     "name": "CmdLog",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Track who uses what commands, with the ability to search for a specific user, server command.",
     "tags": [

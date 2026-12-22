@@ -13,6 +13,8 @@
         1
     ],
     "name": "FiveMStatus",
+    "optional_privileged_intents": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "View the live status of a FiveM server, in an auto updating Discord message.",
     "tags": [
